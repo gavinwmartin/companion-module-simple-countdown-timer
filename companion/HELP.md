@@ -1,30 +1,39 @@
 ## Simple Countdown Timer
 
-This module connects Bitfocus Companion to the [simple-countdown-timer](https://github.com/gavinwmartin/simple-countdown-timer-server) HTTP server. Configure the host and port for the timer in the module settings (defaults to `127.0.0.1` and `3000`).
+This module connects Bitfocus Companion to the [simple-countdown-timer-server](https://github.com/gavinwmartin/simple-countdown-timer-server). Configure the host and port of the server in the module settings (defaults to `127.0.0.1` and `3000`).
 
-The module expects the timer to expose these endpoints:
-
-- `GET /api/status` → returns JSON containing `status`, `remainingSeconds`, and `label`.
-- `POST /api/start` → starts or resumes the timer.
-- `POST /api/pause` → pauses the timer.
-- `POST /api/reset` → resets the timer to the configured duration.
-- `POST /api/duration` with `{ "seconds": <number> }` → sets the countdown length.
-- `POST /api/label` with `{ "label": "<text>" }` → updates the timer label.
+The module keeps a live WebSocket connection to the server, so the time-remaining variables and feedbacks update in real time and stay in sync with every display (browser, projector or OBS browser source).
 
 ### Actions
-- **Start / Resume timer** — POST `/api/start`.
-- **Pause timer** — POST `/api/pause`.
-- **Reset timer** — POST `/api/reset`.
-- **Set duration (seconds)** — POST `/api/duration` with a new length in seconds.
-- **Set label** — POST `/api/label` to update the visible label.
-- **Refresh status** — GET `/api/status` to sync Companion variables/feedbacks.
+
+- **Start countdown / Pause countdown / Start-pause toggle / Stop countdown / Reset countdown**
+- **Add / remove time** — add or remove minutes and seconds (use negative numbers to remove). Works while running, paused or idle.
+- **Set duration** — set hours/minutes/seconds and optionally reset the timer to it.
+- **Count down to a time of day** — switch to "to time" mode with a target such as `10:30`.
+- **Set top message / Set bottom message** — change the text above or below the timer (leave empty to hide). Companion variables are supported.
+- **Set custom text** — change the text of a custom text item (numbered as on the settings page) and/or show, hide or toggle it.
+- **Show / hide logo** — show, hide or toggle the logo configured on the settings page.
+- **Load preset** — apply a preset saved on the settings page, by name.
+- **Toggle fullscreen** — browsers only allow true fullscreen from a click on the display itself, so when triggered remotely this hides the display's top bar instead.
+- **Health check** — refresh the connection and the list of presets.
 
 ### Feedbacks
-- **Timer running** — True when the timer status is `running`.
-- **Timer finished** — True when the status is `finished` or remaining seconds reach `0`.
+
+- **Connected / Disconnected** to the control server
+- **Timer state** — idle, running, paused, stopped or finished
+- **Alert active** — the countdown has passed Alert 1 or Alert 2 (configured on the settings page)
+- **Logo visible**
 
 ### Variables
-- `status` — Latest timer status returned by the API.
-- `remaining_seconds` — Remaining seconds reported by the timer.
-- `label` — Current timer label.
-- `last_message` — Last response message or error text received from the API.
+
+- `remaining` — time remaining as `HH:MM:SS`
+- `remaining_short` — time remaining as `MM:SS` (hours shown only when needed)
+- `remaining_hours`, `remaining_minutes`, `remaining_seconds`, `remaining_total_seconds`
+- `state` — idle, running, paused, stopped or finished
+- `alert_level` — `0` (none), `1` or `2`
+- `message`, `sub_message` — the current top and bottom messages
+- `logo_visible`, `connected`, `last_action`, `last_message`, `supported_actions`
+
+### Presets
+
+Ready-made buttons for transport controls, +/- time, quick durations, logo toggle and a live **Time remaining** button that changes colour when running, paused, in an alert or finished.
